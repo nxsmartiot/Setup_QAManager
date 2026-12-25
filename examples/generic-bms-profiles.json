@@ -1,0 +1,495 @@
+{
+  "ahu": [
+    {
+      "name": "supply_air_temp",
+      "type": "analogInput",
+      "unit": "degreesCelsius",
+      "initial": 14
+    },
+    {
+      "name": "return_air_temp",
+      "type": "analogInput",
+      "unit": "degreesCelsius",
+      "initial": 24
+    },
+    {
+      "name": "room_temp",
+      "type": "analogInput",
+      "unit": "degreesCelsius",
+      "initial": 23
+    },
+    {
+      "name": "temp_setpoint",
+      "type": "analogValue",
+      "unit": "degreesCelsius",
+      "initial": 23
+    },
+    {
+      "name": "fan_running",
+      "type": "binaryInput",
+      "unit": "noUnits",
+      "initial": 1
+    },
+    {
+      "name": "fan_speed",
+      "type": "analogOutput",
+      "unit": "percent",
+      "initial": 55
+    },
+    {
+      "name": "filter_dp",
+      "type": "analogInput",
+      "unit": "pascals",
+      "initial": 110
+    },
+    {
+      "name": "cooling_valve",
+      "type": "analogOutput",
+      "unit": "percent",
+      "initial": 45
+    },
+    {
+      "name": "damper",
+      "type": "analogOutput",
+      "unit": "percent",
+      "initial": 30
+    },
+    {
+      "name": "fault",
+      "type": "binaryInput",
+      "unit": "noUnits",
+      "initial": 0
+    },
+    {
+      "name": "alarm",
+      "type": "binaryValue",
+      "unit": "noUnits",
+      "initial": 0
+    }
+  ],
+  "fcu": [
+    {
+      "name": "room_temp",
+      "type": "analogInput",
+      "unit": "degreesCelsius",
+      "initial": 23
+    },
+    {
+      "name": "temp_setpoint",
+      "type": "analogValue",
+      "unit": "degreesCelsius",
+      "initial": 23
+    },
+    {
+      "name": "fan_speed",
+      "type": "multiStateValue",
+      "unit": "noUnits",
+      "initial": 2,
+      "states": [
+        "Low",
+        "Medium",
+        "High"
+      ]
+    },
+    {
+      "name": "mode",
+      "type": "multiStateOutput",
+      "unit": "noUnits",
+      "initial": 1,
+      "states": [
+        "Cooling",
+        "Fan Only",
+        "Off"
+      ]
+    },
+    {
+      "name": "cooling_valve",
+      "type": "analogOutput",
+      "unit": "percent",
+      "initial": 40
+    },
+    {
+      "name": "on",
+      "type": "binaryInput",
+      "unit": "noUnits",
+      "initial": 1
+    }
+  ],
+  "chiller": [
+    {
+      "name": "entering_water_temp",
+      "type": "analogInput",
+      "unit": "degreesCelsius",
+      "initial": 12
+    },
+    {
+      "name": "leaving_water_temp",
+      "type": "analogInput",
+      "unit": "degreesCelsius",
+      "initial": 6
+    },
+    {
+      "name": "flow",
+      "type": "analogInput",
+      "unit": "cubicMetersPerHour",
+      "initial": 20
+    },
+    {
+      "name": "energy",
+      "type": "analogInput",
+      "unit": "kilowattHours",
+      "initial": 10000
+    },
+    {
+      "name": "electrical_power",
+      "type": "analogInput",
+      "unit": "kilowatts",
+      "initial": 27
+    },
+    {
+      "name": "cooling_capacity",
+      "type": "analogInput",
+      "unit": "kilowatts",
+      "initial": 140
+    },
+    {
+      "name": "compressor",
+      "type": "binaryInput",
+      "unit": "noUnits",
+      "initial": 1
+    },
+    {
+      "name": "alarm",
+      "type": "binaryInput",
+      "unit": "noUnits",
+      "initial": 0
+    }
+  ],
+  "environment": [
+    {
+      "name": "temperature",
+      "type": "analogInput",
+      "unit": "degreesCelsius",
+      "initial": 23
+    },
+    {
+      "name": "humidity",
+      "type": "analogInput",
+      "unit": "percentRelativeHumidity",
+      "initial": 50
+    },
+    {
+      "name": "moisture",
+      "type": "analogInput",
+      "unit": "percent",
+      "initial": 30
+    },
+    {
+      "name": "co2",
+      "type": "analogInput",
+      "unit": "partsPerMillion",
+      "initial": 650
+    },
+    {
+      "name": "air_quality",
+      "type": "multiStateInput",
+      "unit": "noUnits",
+      "initial": 1,
+      "states": [
+        "Good",
+        "Moderate",
+        "Poor"
+      ]
+    },
+    {
+      "name": "occupancy",
+      "type": "binaryInput",
+      "unit": "noUnits",
+      "initial": 1
+    },
+    {
+      "name": "differential_pressure",
+      "type": "analogInput",
+      "unit": "pascals",
+      "initial": 10
+    }
+  ],
+  "tank": [
+    {
+      "name": "level",
+      "type": "analogInput",
+      "unit": "percent",
+      "initial": 65
+    },
+    {
+      "name": "capacity",
+      "type": "analogValue",
+      "unit": "cubicMeters",
+      "initial": 20
+    },
+    {
+      "name": "inflow",
+      "type": "analogInput",
+      "unit": "cubicMetersPerHour",
+      "initial": 2
+    },
+    {
+      "name": "outflow",
+      "type": "analogInput",
+      "unit": "cubicMetersPerHour",
+      "initial": 1.9
+    },
+    {
+      "name": "high_alarm",
+      "type": "binaryInput",
+      "unit": "noUnits",
+      "initial": 0
+    },
+    {
+      "name": "low_alarm",
+      "type": "binaryInput",
+      "unit": "noUnits",
+      "initial": 0
+    },
+    {
+      "name": "pump",
+      "type": "binaryOutput",
+      "unit": "noUnits",
+      "initial": 0
+    }
+  ],
+  "equipment": [
+    {
+      "name": "on",
+      "type": "binaryOutput",
+      "unit": "noUnits",
+      "initial": 1
+    },
+    {
+      "name": "speed",
+      "type": "analogOutput",
+      "unit": "percent",
+      "initial": 60
+    },
+    {
+      "name": "runtime",
+      "type": "analogInput",
+      "unit": "hours",
+      "initial": 100
+    },
+    {
+      "name": "fault",
+      "type": "binaryInput",
+      "unit": "noUnits",
+      "initial": 0
+    },
+    {
+      "name": "energy",
+      "type": "analogInput",
+      "unit": "kilowattHours",
+      "initial": 400
+    },
+    {
+      "name": "setpoint",
+      "type": "analogValue",
+      "unit": "percent",
+      "initial": 60
+    }
+  ],
+  "lighting": [
+    {
+      "name": "on",
+      "type": "binaryOutput",
+      "unit": "noUnits",
+      "initial": 1
+    },
+    {
+      "name": "brightness",
+      "type": "analogOutput",
+      "unit": "percent",
+      "initial": 80
+    },
+    {
+      "name": "runtime",
+      "type": "analogInput",
+      "unit": "hours",
+      "initial": 100
+    },
+    {
+      "name": "fault",
+      "type": "binaryInput",
+      "unit": "noUnits",
+      "initial": 0
+    },
+    {
+      "name": "energy",
+      "type": "analogInput",
+      "unit": "kilowattHours",
+      "initial": 400
+    }
+  ],
+  "electricity": [
+    {
+      "name": "energy_kwh",
+      "type": "analogInput",
+      "unit": "kilowattHours",
+      "initial": 0
+    },
+    {
+      "name": "reactive_energy_kvarh",
+      "type": "analogInput",
+      "unit": "kilovoltAmpereHoursReactive",
+      "initial": 0
+    },
+    {
+      "name": "voltage_l1_v",
+      "type": "analogInput",
+      "unit": "volts",
+      "initial": 0
+    },
+    {
+      "name": "voltage_l2_v",
+      "type": "analogInput",
+      "unit": "volts",
+      "initial": 0
+    },
+    {
+      "name": "voltage_l3_v",
+      "type": "analogInput",
+      "unit": "volts",
+      "initial": 0
+    },
+    {
+      "name": "current_l1_a",
+      "type": "analogInput",
+      "unit": "amperes",
+      "initial": 0
+    },
+    {
+      "name": "current_l2_a",
+      "type": "analogInput",
+      "unit": "amperes",
+      "initial": 0
+    },
+    {
+      "name": "current_l3_a",
+      "type": "analogInput",
+      "unit": "amperes",
+      "initial": 0
+    },
+    {
+      "name": "power_kw",
+      "type": "analogInput",
+      "unit": "kilowatts",
+      "initial": 0
+    },
+    {
+      "name": "reactive_power_kvar",
+      "type": "analogInput",
+      "unit": "kilovoltAmperesReactive",
+      "initial": 0
+    },
+    {
+      "name": "apparent_power_kva",
+      "type": "analogInput",
+      "unit": "kilovoltAmperes",
+      "initial": 0
+    },
+    {
+      "name": "power_factor",
+      "type": "analogInput",
+      "unit": "noUnits",
+      "initial": 0
+    },
+    {
+      "name": "frequency_hz",
+      "type": "analogInput",
+      "unit": "hertz",
+      "initial": 0
+    },
+    {
+      "name": "max_demand_kw",
+      "type": "analogInput",
+      "unit": "kilowatts",
+      "initial": 0
+    },
+    {
+      "name": "phase_imbalance_pct",
+      "type": "analogInput",
+      "unit": "percent",
+      "initial": 0
+    }
+  ],
+  "btu": [
+    {
+      "name": "energy_kwh",
+      "type": "analogInput",
+      "unit": "kilowattHours",
+      "initial": 0
+    },
+    {
+      "name": "volume_m3",
+      "type": "analogInput",
+      "unit": "cubicMeters",
+      "initial": 0
+    },
+    {
+      "name": "power_kw",
+      "type": "analogInput",
+      "unit": "kilowatts",
+      "initial": 0
+    },
+    {
+      "name": "flow_m3h",
+      "type": "analogInput",
+      "unit": "cubicMetersPerHour",
+      "initial": 0
+    },
+    {
+      "name": "supply_temp_c",
+      "type": "analogInput",
+      "unit": "degreesCelsius",
+      "initial": 0
+    },
+    {
+      "name": "return_temp_c",
+      "type": "analogInput",
+      "unit": "degreesCelsius",
+      "initial": 0
+    },
+    {
+      "name": "delta_t_c",
+      "type": "analogInput",
+      "unit": "degreesCelsius",
+      "initial": 0
+    }
+  ],
+  "water": [
+    {
+      "name": "volume_m3",
+      "type": "analogInput",
+      "unit": "cubicMeters",
+      "initial": 0
+    },
+    {
+      "name": "flow_m3h",
+      "type": "analogInput",
+      "unit": "cubicMetersPerHour",
+      "initial": 0
+    }
+  ],
+  "gas": [
+    {
+      "name": "volume_m3",
+      "type": "analogInput",
+      "unit": "cubicMeters",
+      "initial": 0
+    },
+    {
+      "name": "flow_m3h",
+      "type": "analogInput",
+      "unit": "cubicMetersPerHour",
+      "initial": 0
+    }
+  ]
+}

@@ -1,0 +1,360 @@
+[
+  {
+    "name": "Generic electricity",
+    "kind": "electricity",
+    "verified": false,
+    "registers": [
+      {
+        "name": "energy_kwh",
+        "address": 0,
+        "data_type": "Float64",
+        "scale": 1,
+        "unit": "kWh",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "reactive_energy_kvarh",
+        "address": 4,
+        "data_type": "Float64",
+        "scale": 1,
+        "unit": "kvarh",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "voltage_l1_v",
+        "address": 8,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "V",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "voltage_l2_v",
+        "address": 10,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "V",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "voltage_l3_v",
+        "address": 12,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "V",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "current_l1_a",
+        "address": 14,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "A",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "current_l2_a",
+        "address": 16,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "A",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "current_l3_a",
+        "address": 18,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "A",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "power_kw",
+        "address": 20,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "kW",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "reactive_power_kvar",
+        "address": 22,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "kvar",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "apparent_power_kva",
+        "address": 24,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "kVA",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "power_factor",
+        "address": 26,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "frequency_hz",
+        "address": 28,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "Hz",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "max_demand_kw",
+        "address": 30,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "kW",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "phase_imbalance_pct",
+        "address": 32,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "%",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "meter_serial",
+        "address": 100,
+        "data_type": "UInt32",
+        "scale": 1,
+        "unit": "",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      }
+    ]
+  },
+  {
+    "name": "Generic btu",
+    "kind": "btu",
+    "verified": false,
+    "registers": [
+      {
+        "name": "energy_kwh",
+        "address": 0,
+        "data_type": "Float64",
+        "scale": 1,
+        "unit": "kWh",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "volume_m3",
+        "address": 4,
+        "data_type": "Float64",
+        "scale": 1,
+        "unit": "m³",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "power_kw",
+        "address": 8,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "kW",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "flow_m3h",
+        "address": 10,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "m³/h",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "supply_temp_c",
+        "address": 12,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "°C",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "return_temp_c",
+        "address": 14,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "°C",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "delta_t_c",
+        "address": 16,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "°C",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "meter_serial",
+        "address": 100,
+        "data_type": "UInt32",
+        "scale": 1,
+        "unit": "",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      }
+    ]
+  },
+  {
+    "name": "Generic water",
+    "kind": "water",
+    "verified": false,
+    "registers": [
+      {
+        "name": "volume_m3",
+        "address": 0,
+        "data_type": "Float64",
+        "scale": 1,
+        "unit": "m³",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "flow_m3h",
+        "address": 4,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "m³/h",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "meter_serial",
+        "address": 100,
+        "data_type": "UInt32",
+        "scale": 1,
+        "unit": "",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      }
+    ]
+  },
+  {
+    "name": "Generic gas",
+    "kind": "gas",
+    "verified": false,
+    "registers": [
+      {
+        "name": "volume_m3",
+        "address": 0,
+        "data_type": "Float64",
+        "scale": 1,
+        "unit": "m³",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "flow_m3h",
+        "address": 4,
+        "data_type": "Float32",
+        "scale": 1,
+        "unit": "m³/h",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      },
+      {
+        "name": "meter_serial",
+        "address": 100,
+        "data_type": "UInt32",
+        "scale": 1,
+        "unit": "",
+        "function": 3,
+        "word_order": "big",
+        "byte_order": "big",
+        "writable": false
+      }
+    ]
+  }
+]

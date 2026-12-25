@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+frontend/dist/
+.env
+data/
+*.sqlite*
+*.pdf
+*.xlsx
+wheelhouse/
+dist/
+frontend/test-results/
+frontend/playwright-report/
+# Local factory artifacts / credentials
+package-inbox/
+packages/
+*.nexabackup
+*.nexaconfig
+*.deb
+*.tar.gz
+*.zip
+*.pem
+*.key

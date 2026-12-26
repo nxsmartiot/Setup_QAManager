@@ -9,6 +9,7 @@ This script does not install a service, change firewall policy, or expose the ap
 #>
 param(
     [switch]$Offline,
+    [switch]$RebuildFrontend,
     [string]$Wheelhouse = ""
 )
 $ErrorActionPreference = "Stop"
@@ -40,8 +41,8 @@ if ($Offline) {
 }
 if ($LASTEXITCODE -ne 0) { throw "Python dependency installation failed." }
 $Frontend = Join-Path $Root "frontend"
-if (!(Test-Path (Join-Path $Frontend "dist\index.html"))) {
-    if ($Offline) { throw "Offline installation requires prebuilt frontend/dist." }
+if ($RebuildFrontend -or !(Test-Path (Join-Path $Frontend "dist\index.html"))) {
+    if ($Offline) { throw "Offline mode requires current prebuilt frontend/dist; rebuild on an approved connected build host first." }
     if (!(Get-Command npm.cmd -ErrorAction SilentlyContinue)) { throw "Install Node.js 20 or later." }
     Push-Location $Frontend
     try {

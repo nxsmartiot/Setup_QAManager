@@ -25,7 +25,7 @@ First installation may need internet for Python/Node dependencies. Use Package-W
 
 ## Upgrade an existing workstation
 
-Stop the running app and back up its complete local data directory. From the same checked-out folder, pull the approved release, rerun Install-Windows.ps1 and Start-Windows.ps1. Use the same Windows user/data directory. The additive SQLite migration preserves the existing controller, installer, QA and report history. No database reset is required.
+Stop the running app and back up its complete local data directory. From the same checked-out folder, pull the approved release, rerun `Install-Windows.ps1 -RebuildFrontend` (if installing directly from Git source) and `Start-Windows.ps1`. An offline prebuilt ZIP must already include the matching current frontend/dist. Use the same Windows user/data directory. The additive SQLite migration preserves the existing controller, installer, QA and report history. No database reset is required.
 
 Select **Advanced one-click factory installation** in Device Setup. Prepare the dedicated laptop Ethernet adapter, select a reusable profile, inspect the actual factory device, select the mapped ports and signed package requirements, enter the new password, and review the plan. The advanced launch rotates the password, stages and verifies network changes, automatically attempts reconnection, verifies storage/internet, applies signed cached packages, checks registration/license via explicit mapped APIs, verifies the selected VPN and service startup, and (when enabled) reboots and verifies a new boot identity. Missing mandatory prerequisites block launch; failed checks block QA handoff. Existing guided installation remains available.
 

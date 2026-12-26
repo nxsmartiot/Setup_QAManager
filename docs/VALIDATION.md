@@ -19,3 +19,11 @@
 5. Validate existing managed application upgrade on a 5.9.3 lab device and verify rollback. Fresh factory application installation requires a vetted installer contract.
 6. Validate real USB/RS485, BACnet/IP, physical controller data, dedicated QA API, device-manager ingestion and customer certificate gating.
 7. Calibrate multi-controller and serial-channel capacity on the actual workstation.
+
+## 26 December 2026 — v0.3.0 in-place upgrade
+
+- Python/Pytest: **63 passed; 0 failed** (3 unittest subtests passed). This includes the previous 56 tests, plus 7 advanced checks: Ed25519 signed import/cache/tampering, strict profile fields, installation PDF/report projection, mandatory-package preflight block before remote mutation, automatic pinned reconnect after password rotation, profile credential rejection/device-ID removal, and resumed package checkpoint verification without repeating device mutations. All controller actions use mock fixtures; two dependency deprecation warnings do not represent failed tests.
+- React/TypeScript/Vite production build: passed.
+- Playwright: **2 passed**, using a temporary Chromium executable in the development environment. Existing installer consent/map/handoff and local QA software simulation/PDF export passed. No real controller, Windows adapter, physical RS485 or VPN/cloud endpoint was accessed.
+- New SQLite table is additive; existing data paths and controller/session/job structures remain compatible.
+- Advanced real-device commissioning remains unqualified pending the checklist and deployment inputs in [ADVANCED_INSTALLATION.md](ADVANCED_INSTALLATION.md). In particular, Windows adapter commands, actual reboot recovery, signed release installation, registration/license acknowledgments, security policy, VPN enrollment, and partition requirements must be checked on the physical bench.

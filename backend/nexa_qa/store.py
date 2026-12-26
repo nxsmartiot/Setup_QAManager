@@ -32,7 +32,8 @@ class Store:
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,data TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS meter_profiles(id TEXT PRIMARY KEY,data TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS installer_jobs(id TEXT PRIMARY KEY,data TEXT NOT NULL);
-        PRAGMA user_version=3;
+        CREATE TABLE IF NOT EXISTS installer_profiles(id TEXT PRIMARY KEY,data TEXT NOT NULL);
+        PRAGMA user_version=4;
         """)
         self.db.commit()
     def query(self, sql, args=()):
@@ -44,10 +45,10 @@ class Store:
     def audit(self,actor,action,target="",detail=""):
         self.execute("INSERT INTO audit(at,actor,action,target,detail) VALUES(?,?,?,?,?)",(now(),actor,action,target,str(detail)[:2000]))
     def list(self, table):
-        assert table in ("controllers","sessions","meter_profiles","installer_jobs")
+        assert table in ("controllers","sessions","meter_profiles","installer_jobs","installer_profiles")
         return [json.loads(r["data"]) for r in self.query(f"SELECT data FROM {table} ORDER BY rowid DESC")]
     def get(self,table, id):
-        assert table in ("controllers","sessions","meter_profiles","installer_jobs")
+        assert table in ("controllers","sessions","meter_profiles","installer_jobs","installer_profiles")
         rows=self.query(f"SELECT data FROM {table} WHERE id=?",(id,))
         return json.loads(rows[0]["data"]) if rows else None
     def controller(self, data):
@@ -56,6 +57,8 @@ class Store:
         self.execute("INSERT INTO sessions(id,controller_id,data) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",(data["id"],data["controller"]["id"],dumps(data)))
     def save_install_job(self,data):
         self.execute("INSERT INTO installer_jobs(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",(data["id"],dumps(data)))
+    def save_install_profile(self,data):
+        self.execute("INSERT INTO installer_profiles(id,data) VALUES(?,?)",(data["id"],dumps(data)))
     def replace_controller(self,data):
         self.execute("UPDATE controllers SET data=? WHERE id=? AND serial=?",(dumps(data),data["id"],data["serial"]))
     def settings(self):

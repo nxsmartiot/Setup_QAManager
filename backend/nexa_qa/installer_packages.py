@@ -5,6 +5,7 @@ known to this module can run, and the connected device is checked before staging
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -35,7 +36,7 @@ REMOTE_STAGE = re.compile(r"^/var/tmp/nexa-qa-[A-Za-z0-9]{8,24}$")
 VERSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+:~_-]{0,79}$")
 ARCH = {"amd64", "arm64", "armhf", "i386", "armel", "riscv64"}
 ARCH_ALIASES = {"aarch64": "arm64", "x86_64": "amd64", "armv7l": "armhf"}
-COMPONENTS = {"nexa_application", "tailscale", "zerotier", "dependency"}
+COMPONENTS = {"nexa_application", "tailscale", "zerotier", "dependency", "os_updates", "database", "mqtt", "device_agent", "security"}
 MANAGED_594_WRAPPER_SHA = "1f2268c5f12018e140fe25bc7f57b9ccecdb4cc908889b40b622d22ed2e3498d"
 MANAGED_594_IMPL_SHA = "0f0c2a681b6e1e2c84db73ef33bd81bd42066a7f32be2f41df2f262b7d1aec52"
 MANAGED_APP_DIRS = {"/data/Nexa", "/data/EdgeController/Nexa"}
@@ -141,7 +142,7 @@ def validate_manifest(manifest: dict) -> dict:
         allowed={"name","sha256","size","url"}|({"package","version","architecture"} if kind=="debian" else set())
         _require(not set(raw)-allowed,"Unknown artifact fields")
         filename = _artifact_name(raw.get("name"))
-        _require(filename.lower() not in names and filename.lower()!="manifest.json","Duplicate or reserved artifact filename")
+        _require(filename.lower() not in names and filename.lower() not in {"manifest.json","signature.json"},"Duplicate or reserved artifact filename")
         names.add(filename.lower())
         sha = _str(raw.get("sha256"),"SHA-256",HEX,64)
         size=raw.get("size")
@@ -295,6 +296,25 @@ class PackageRecord:
         return json.loads(json.dumps(self.manifest))
 
 
+def verify_signature(manifest,signature):
+    """Ed25519 over normalized, sorted, compact UTF-8 manifest JSON."""
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        if not isinstance(signature,dict) or set(signature)!={"key_id","signature"}:raise ValueError()
+        keys=json.loads(os.environ.get("NEXA_QA_TRUSTED_KEYS","{}"))
+        key=Ed25519PublicKey.from_public_bytes(base64.b64decode(keys[signature["key_id"]],validate=True))
+        key.verify(base64.b64decode(signature["signature"],validate=True),json.dumps(validate_manifest(manifest),sort_keys=True,separators=(",",":"),ensure_ascii=False).encode("utf-8"))
+    except Exception:raise PackageError("Package signature is missing, invalid, or not trusted") from None
+    return True
+
+def require_signed(record):
+    try:
+        path=record.directory/"signature.json"
+        if path.is_symlink() or path.stat().st_size>8192:raise ValueError()
+        signature=json.loads(path.read_text(encoding="utf-8"))
+    except Exception:raise PackageError("Signed manifest required for advanced deployment") from None
+    return verify_signature(record.manifest,signature)
+
 class PackageCatalog:
     """Immutable local packages imported from a confined inbox or pinned HTTPS."""
     def __init__(self,root:Path, *, inbox:Path|None=None, approved_download_hosts=()):
@@ -310,7 +330,10 @@ class PackageCatalog:
             if directory.is_dir() and not directory.is_symlink() and ID.fullmatch(directory.name):
                 try:
                     record=self.load(directory.name, verify=False)
-                    output.append(record.as_dict())
+                    item=record.as_dict()
+                    try:item["signature_verified"]=require_signed(record)
+                    except PackageError:item["signature_verified"]=False
+                    output.append(item)
                 except PackageError:
                     continue
         return output
@@ -333,12 +356,14 @@ class PackageCatalog:
             verify_record(record)
         return record
 
-    def _import(self,manifest,reader):
+    def _import(self,manifest,reader,signature=None):
         m=validate_manifest(manifest)
+        if signature is not None:verify_signature(m,signature)
         path=self.root/m["id"]
         if path.exists():
             prior=self.load(m["id"])
             _require(prior.manifest==m,"Package ID is immutable; choose a new package ID for different artifacts")
+            if signature is not None:require_signed(prior)
             return prior
         stage=Path(tempfile.mkdtemp(prefix=".import-",dir=self.root))
         try:
@@ -351,6 +376,7 @@ class PackageCatalog:
                 if m["kind"]=="application_bundle":
                     _validate_archive(local,m)
             (stage/"manifest.json").write_text(json.dumps(m,indent=2,sort_keys=True),encoding="utf-8")
+            if signature is not None:(stage/"signature.json").write_text(json.dumps(signature),encoding="utf-8")
             try:
                 stage.rename(path)
             except OSError as exc:
@@ -358,6 +384,7 @@ class PackageCatalog:
                 if path.exists():
                     prior=self.load(m["id"])
                     _require(prior.manifest==m,"Package ID already exists with different artifacts")
+                    if signature is not None:require_signed(prior)
                     return prior
                 raise PackageError("Unable to commit immutable package") from exc
             return self.load(m["id"],verify=False)
@@ -380,7 +407,7 @@ class PackageCatalog:
         _require(final.is_relative_to(self.inbox) and final.is_dir(),"Source folder is not inside the trusted package inbox")
         return final
 
-    def import_manifest(self,manifest,source_dir="."):
+    def import_manifest(self,manifest,source_dir=".",signature=None):
         folder=self._confined_source(source_dir)
         def reader(artifact,destination):
             p=folder/artifact["name"]
@@ -392,9 +419,9 @@ class PackageCatalog:
                     _read_hash(source,destination,artifact["size"],artifact["sha256"])
             except OSError as exc:
                 raise PackageError("Unable to read local artifact") from exc
-        return self._import(manifest,reader)
+        return self._import(manifest,reader,signature)
 
-    def fetch_manifest(self,manifest):
+    def fetch_manifest(self,manifest,signature=None):
         def reader(artifact,destination):
             url=artifact.get("url")
             _require(isinstance(url,str),"Each fetched artifact requires explicit HTTPS URL")
@@ -407,6 +434,11 @@ class PackageCatalog:
                 _NoRedirect(),
             )
             req=urllib.request.Request(url,headers={"Accept-Encoding":"identity","User-Agent":"Nexa-QA-Artifact/1"})
+            auth_host=os.getenv("NEXA_QA_PACKAGE_AUTH_HOST","").strip().lower()
+            if auth_host and parsed.hostname.lower()==auth_host and parsed.port in (None,443):
+                token=os.getenv("NEXA_QA_PACKAGE_TOKEN","")
+                _require(bool(token) and signature is not None,"Authenticated downloads require a token and trusted signed manifest")
+                req.add_header("Authorization","Bearer "+token)
             try:
                 with opener.open(req,timeout=45) as response:
                     _require(response.getcode()==200 and response.geturl()==url,"Redirects and non-200 artifacts prohibited")
@@ -416,7 +448,7 @@ class PackageCatalog:
                     _read_hash(response,destination,artifact["size"],artifact["sha256"])
             except (urllib.error.URLError,OSError,TimeoutError) as exc:
                 raise PackageError("Pinned HTTPS download failed; redirects are not permitted") from exc
-        return self._import(manifest,reader)
+        return self._import(manifest,reader,signature)
 
 
 def verify_record(record):
@@ -668,3 +700,16 @@ def install_package(record,transport,target_info:dict,*,progress=None,cancelled=
                           "Reconcile manually before retry." if install_started else
                           "SSH transfer or target preflight failed; no installer was started.")
         return result
+
+def already_installed(record,t):
+    """Re-verify a prior install checkpoint, never trust its journal alone."""
+    try:
+        m=verify_record(record)
+        if m["kind"]=="application_bundle":
+            if m.get("installer")!="managed_594" or _managed_identity(t)["version"]!=m["version"]:return False
+        else:
+            for a in m["artifacts"]:
+                actual=_run(t,"dpkg-query -W -f='${Status}\t${Version}\t${Architecture}\\n' -- "+_q(a["package"]))
+                if actual.split("\t")!=["install ok installed",a["version"],a["architecture"]]:return False
+        return not _run(t,"dpkg --audit").strip() and all(_run(t,"systemctl show --property=ActiveState --value -- "+_q(s))=="active" for s in m["services"])
+    except Exception:return False

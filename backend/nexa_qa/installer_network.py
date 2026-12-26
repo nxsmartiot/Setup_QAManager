@@ -299,6 +299,15 @@ def inventory(transport) -> dict:
     host_ip=ssh_conn[2] if len(ssh_conn)==4 else None
     architecture=_optional(transport,"dpkg --print-architecture")
     kernel=_optional(transport,"uname -r")
+    cpu={};memory={}
+    try:
+        cpu_info=json.loads(_optional(transport,"lscpu -J") or "{}")
+        fields={"Architecture:","CPU(s):","Model name:","Core(s) per socket:","Socket(s):"}
+        cpu={r["field"].rstrip(":"):str(r.get("data",""))[:100] for r in cpu_info.get("lscpu",[]) if isinstance(r,dict) and r.get("field") in fields}
+    except (ValueError,TypeError,AttributeError):pass
+    mem=_optional(transport,"grep '^MemTotal:' /proc/meminfo").split()
+    if len(mem)>=3 and mem[1].isdigit() and mem[2]=="kB":memory={"total_bytes":int(mem[1])*1024}
+
     # Explicitly expose observed systemd state, never infer unknown service names.
     service_rows=[]
     for line in _optional(transport,"systemctl list-units --type=service --all --no-pager --no-legend --plain").splitlines():
@@ -324,7 +333,7 @@ def inventory(transport) -> dict:
             "manager_states":manager_states,"network_files":network_files,
             "config_digest":config_digest,"rollback_supported":rollback_supported,
             "disks":disks,"filesystems":filesystems,"ssh_server_ip":host_ip,
-            "architecture":architecture,"kernel":kernel,"services":service_rows,"vpn_status":vpn,
+            "architecture":architecture,"kernel":kernel,"cpu":cpu,"memory":memory,"services":service_rows,"vpn_status":vpn,
             "inventory_complete":True,"identity":_identity(machine_id,serials,interfaces)}
 
 

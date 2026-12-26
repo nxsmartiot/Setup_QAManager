@@ -1,6 +1,6 @@
 # Nexa Setup & QA Manager
 
-**Version 0.2.0 — software-validated factory workstation preview.**
+**Version 0.3.0 — advanced installation workflow, software-validated factory workstation preview.**
 
 One Windows laptop application for **NX400 commissioning, authorized software installation, and quality assurance**. The original QA application is retained. Installation history and QA history share the same local authenticated workstation and SQLite database.
 
@@ -23,6 +23,14 @@ One Windows laptop application for **NX400 commissioning, authorized software in
 
 First installation may need internet for Python/Node dependencies. Use Package-Windows.ps1 -IncludeWheelhouse on a compatible connected machine to prepare an offline Python package cache. Normal setup/QA can operate offline using staged, locally supplied release files.
 
+## Upgrade an existing workstation
+
+Stop the running app and back up its complete local data directory. From the same checked-out folder, pull the approved release, rerun Install-Windows.ps1 and Start-Windows.ps1. Use the same Windows user/data directory. The additive SQLite migration preserves the existing controller, installer, QA and report history. No database reset is required.
+
+Select **Advanced one-click factory installation** in Device Setup. Prepare the dedicated laptop Ethernet adapter, select a reusable profile, inspect the actual factory device, select the mapped ports and signed package requirements, enter the new password, and review the plan. The advanced launch rotates the password, stages and verifies network changes, automatically attempts reconnection, verifies storage/internet, applies signed cached packages, checks registration/license via explicit mapped APIs, verifies the selected VPN and service startup, and (when enabled) reboots and verifies a new boot identity. Missing mandatory prerequisites block launch; failed checks block QA handoff. Existing guided installation remains available.
+
+Read [Advanced one-click installation](docs/ADVANCED_INSTALLATION.md) for wiring, signed software preparation, exact Device Manager contract, recovery, and outstanding physical validation.
+
 ## Factory defaults and physical network
 
 | Function | Default / approach |
@@ -34,11 +42,11 @@ First installation may need internet for Python/Node dependencies. Use Package-W
 | Other three Ethernet interfaces | Explicit operator physical mapping, bridge with DHCP client, upstream route/DNS, STP; never assumes interface names |
 | DHCP | Upstream router may lease an address to the bridge; bridge passes local Ethernet traffic between ports |
 | Internet | Via a verified upstream link; no guarantee until a DHCP lease, route and actual internet connectivity are tested |
-| Credentials | Enter current root password at runtime. Optional new individual password after network and package verification. Never committed or saved in application history. |
+| Credentials | Enter current root password at runtime. Mandatory individual password rotation before network changes in advanced mode; optional late rotation in legacy mode. Never committed or saved in application history. |
 
 Do not connect multiple controllers sharing the factory/service IP to the same Ethernet segment simultaneously. For parallel installation use isolated network segments or distinct service addresses and verify physical cabling. Never rely on an interface name as a printed chassis-port label.
 
-## Installation workflow
+## Legacy guided installation workflow
 
 1. Connect one uncommissioned NX400 to an isolated factory bench; confirm the physical label and factory IP.
 2. Inspect the SSH host-key fingerprint, verify it independently, then enter the current password. The authenticated connection uses the pinned key; a mismatch never sends credentials.
@@ -56,7 +64,7 @@ The service/IP/port changes are deliberately conservative: supported systemd-net
 ## Software sources
 
 - **Local folder**: put authorized release files inside the package inbox shown in Software Packages, import a manifest of exact files and SHA-256/size/OS/architecture/version. The catalog stores immutable verified copies.
-- **Authorized HTTPS**: configure approved hosts via NEXA_APPROVED_PACKAGE_HOSTS when starting the local service. Explicit artifact URL, size and pinned SHA-256 required; no redirects or source credentials in the application. Use trusted independently supplied digest values.
+- **Authorized HTTPS**: configure approved hosts via NEXA_APPROVED_PACKAGE_HOSTS when starting the local service. Explicit artifact URL, size and pinned SHA-256 required; no redirects or source credentials in manifests; exact-host bearer authentication via runtime environment is supported for signed packages. Use trusted independently supplied digest values.
 - **Private Git release**: authenticate an approved GitHub CLI account separately; download a specific release tag and explicitly named assets into the local inbox (see scripts/Fetch-Release.ps1). Import the manifest from those assets. The manager does not pull an unpinned branch, execute arbitrary repo code as root, or retain Git credentials.
 - **Tailscale / ZeroTier**: use approved Debian artifacts and dependencies matching controller architecture/OS. Verify installed packages and required services. VPN network enrollment and account authorization are separate manual operations; no API keys embedded.
 - **Application release**: the reviewed managed 5.9.3→5.9.4 upgrade contract is supported only with exact trusted archive and reviewed script checksums, managed directory and existing version, default-preview followed by explicitly approved apply. Fresh bare-device app installation is not assumed; supply a reviewed factory installer specification/package.
@@ -71,9 +79,9 @@ Factory hardware approval requires independently verified physical controller ev
 
 - Run one local instance, on a trusted QA workstation. Restrict filesystem access to its data directory and release inbox. Do not expose the dashboard to the LAN or internet.
 - Never commit factory/device credentials, VPN tokens, production data, signed/customer releases, key material or live logs. The repository is sanitized source only.
-- Network changes and package maintainer scripts have privileged effects; use reviewed artifacts and a factory-only isolated bench. No blind interface migration, OS upgrade, disk repartition, flash, reset, reboot or customer device modification.
+- Network changes and package maintainer scripts have privileged effects; use reviewed artifacts and a factory-only isolated bench. No blind interface migration, OS upgrade, disk repartition, flash, reset or customer device modification. Advanced reboot is an explicitly selected and verified step.
 - Supporting package artifacts and credentials are supplied by the operator. Unknown application bundles and failed/blocked modules cannot count as installed/approved.
-- Progress represents terminal stage counts and individual evidence, not synthetic percentages or fabricated hardware success. Stop/cancel is honored at safe boundaries, not during dpkg; partial state must be reconciled before retesting.
+- Advanced progress represents completed/not-applicable checks; legacy progress represents terminal stage counts and individual evidence, not synthetic percentages or fabricated hardware success. Stop/cancel is honored at safe boundaries, not during dpkg; partial state must be reconciled before retesting.
 - Test fixtures use mocked SSH and no hardware. See [validation](docs/VALIDATION.md).
 
 ## Development
@@ -81,10 +89,10 @@ Factory hardware approval requires independently verified physical controller ev
 ```bash
 python -m venv .venv
 # Activate the environment for your OS, then:
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cd frontend && npm ci && npm run build && cd ..
 PYTHONPATH=backend python -m nexa_qa
-PYTHONPATH=backend python -m unittest discover -s tests -v
+PYTHONPATH=backend python -m pytest -q
 ```
 
 Use `$env:PYTHONPATH = "backend"` in Windows PowerShell. Local API documentation: http://127.0.0.1:8765/docs. Default data: %LOCALAPPDATA%\Nexa\QAManager (existing QA database and history preserved with a schema migration). Stop the server before taking a full data-folder backup. No credentials, runtime database or downloaded artifacts are included in source control.

@@ -87,7 +87,7 @@ async def lifespan(app):
             store.close()
     finally:lock.close()
 
-app=FastAPI(title="Nexa Setup & QA Manager",version="0.2.0",lifespan=lifespan)
+app=FastAPI(title="Nexa Setup & QA Manager",version="0.3.0",lifespan=lifespan)
 @app.exception_handler(RequestValidationError)
 async def validation_error(request,exc):
     # Never echo submitted credentials or arbitrary input from the installer.
@@ -250,7 +250,7 @@ def get_session(id:str,u=Depends(user)):return session(id)
 @app.post("/api/sessions")
 async def start(req:SessionRequest,u=Depends(writer)):
     d=obj(req);c=controller(req.controller_id)
-    if installer.lock_for_qa(c):fail(409,"Controller has an active installation or unresolved recovery")
+    if installer.lock_for_qa(c):fail(409,"Controller installation is active, incomplete, or requires recovery")
     if set(d["modules"])-{m[0] for m in MODULES}:fail(422,"Unknown test module")
     try:ipaddress.ip_address(req.host)
     except ValueError:fail(422,"Specify a valid local bind address")
@@ -332,7 +332,7 @@ async def live(ws:WebSocket):
         except RuntimeError:pass
 
 @app.get("/health")
-def health():return {"status":"ok","version":"0.2.0"}
+def health():return {"status":"ok","version":"0.3.0"}
 dist=Path(os.environ.get("NEXA_QA_FRONTEND",str(ROOT/"frontend/dist")))
 if dist.is_dir():
     app.mount("/",StaticFiles(directory=dist,html=True),name="frontend")

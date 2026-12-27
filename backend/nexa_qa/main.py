@@ -16,13 +16,14 @@ from .reports import generate_report, ReportUnavailable
 from .simulation import GENERIC_PROFILES, validate_profile
 from .installer import InstallerManager
 from .installer_routes import build_router
+from .rtu_bench import RTUBench, bench_router
 
 HOME=Path(os.environ.get("LOCALAPPDATA",Path.home()/".local/share"))
 DEFAULT=(HOME/"Nexa/QAManager") if os.name=="nt" else HOME/"nexa-qa-manager"
 DATA=Path(os.environ.get("NEXA_QA_DATA",str(DEFAULT))).expanduser()
 ROOT=Path(__file__).resolve().parents[2]
 TERMINAL={"completed","failed","cancelled","interrupted"}
-store=None;engine=None;installer=None
+store=None;engine=None;installer=None;rtu_bench=None
 sync_tasks=set(); login_attempts={}
 def fail(status,msg): raise HTTPException(status_code=status,detail=msg)
 def db():return store
@@ -66,13 +67,14 @@ async def sync_worker():
 
 @asynccontextmanager
 async def lifespan(app):
-    global store,engine,installer
+    global store,engine,installer,rtu_bench
     DATA.mkdir(parents=True,exist_ok=True)
     lock=InstanceLock(DATA/"workstation.lock")
     try:
         store=Store(DATA/"qa.sqlite3")
         engine=Engine(store,DATA/"reports")
         installer=InstallerManager(store,DATA,engine)
+        rtu_bench=RTUBench(engine,store)
         task=asyncio.create_task(sync_worker())
         async def installer_tick():
             while True:
@@ -82,12 +84,13 @@ async def lifespan(app):
         finally:
             task.cancel();setup_task.cancel()
             await asyncio.gather(task,setup_task,return_exceptions=True)
+            await rtu_bench.shutdown()
             await installer.shutdown()
             await engine.shutdown()
             store.close()
     finally:lock.close()
 
-app=FastAPI(title="Nexa Setup & QA Manager",version="0.3.0",lifespan=lifespan)
+app=FastAPI(title="Nexa Setup & QA Manager",version="0.3.1",lifespan=lifespan)
 @app.exception_handler(RequestValidationError)
 async def validation_error(request,exc):
     # Never echo submitted credentials or arbitrary input from the installer.
@@ -124,6 +127,7 @@ def admin(u=Depends(user)):
     return u
 
 app.include_router(build_router(lambda:installer,admin))
+app.include_router(bench_router(lambda:rtu_bench,user,writer))
 
 class Strict(BaseModel):
     model_config=ConfigDict(extra="forbid")
@@ -332,7 +336,7 @@ async def live(ws:WebSocket):
         except RuntimeError:pass
 
 @app.get("/health")
-def health():return {"status":"ok","version":"0.3.0"}
+def health():return {"status":"ok","version":"0.3.1"}
 dist=Path(os.environ.get("NEXA_QA_FRONTEND",str(ROOT/"frontend/dist")))
 if dist.is_dir():
     app.mount("/",StaticFiles(directory=dist,html=True),name="frontend")

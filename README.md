@@ -1,6 +1,6 @@
 # Nexa Setup & QA Manager
 
-**Version 0.3.0 — advanced installation workflow, software-validated factory workstation preview.**
+**Version 0.3.1 — advanced installation workflow, software-validated factory workstation preview.**
 
 One Windows laptop application for **NX400 commissioning, authorized software installation, and quality assurance**. The original QA application is retained. Installation history and QA history share the same local authenticated workstation and SQLite database.
 
@@ -68,6 +68,10 @@ The service/IP/port changes are deliberately conservative: supported systemd-net
 - **Private Git release**: authenticate an approved GitHub CLI account separately; download a specific release tag and explicitly named assets into the local inbox (see scripts/Fetch-Release.ps1). Import the manifest from those assets. The manager does not pull an unpinned branch, execute arbitrary repo code as root, or retain Git credentials.
 - **Tailscale / ZeroTier**: use approved Debian artifacts and dependencies matching controller architecture/OS. Verify installed packages and required services. VPN network enrollment and account authorization are separate manual operations; no API keys embedded.
 - **Application release**: the reviewed managed 5.9.3→5.9.4 upgrade contract is supported only with exact trusted archive and reviewed script checksums, managed directory and existing version, default-preview followed by explicitly approved apply. Fresh bare-device app installation is not assumed; supply a reviewed factory installer specification/package.
+
+## Manual Modbus RTU bench
+
+Open **Modbus RTU Bench** to simulate virtual meters on each Waveshare COM channel independently, even before a dedicated NX400 QA API is deployed. The NX400 sends real Modbus requests and the PC responds with encoded readings and CRC. A generic electricity profile includes an exact configurable line-line voltage (default 400 V) at zero-based FC03 register 120 (Float32, 2 words, big-endian). Live counters show received requests and responses sent to the adapter; these are not official QA approval results. See [RTU bench wiring and procedure](docs/RTU_BENCH.md).
 
 ## QA workflow retained
 

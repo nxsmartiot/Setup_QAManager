@@ -177,6 +177,13 @@ class Simulator:
         self._clients: set[asyncio.StreamWriter] = set()
         self._serial = None
         self._rtu_task: asyncio.Task | None = None
+        # These counters refer to real COM I/O, not direct frame-handler tests.
+        self.rtu_wire_log: deque = deque(maxlen=200)
+        self.rtu_rx_frames = 0
+        self.rtu_tx_frames = 0
+        self.rtu_crc_errors = 0
+        self.rtu_units_replied: set[int] = set()
+        self.rtu_failure = False
         self._start = time.monotonic()
         self._ticks = 0
         self._schedule: list[dict] = []
@@ -446,37 +453,66 @@ class Simulator:
     async def _rtu_loop(self) -> None:
         buf = bytearray()
         handle = self._serial
+        last_rx = time.monotonic()
         try:
             while handle is not None and handle.is_open:
                 data = await asyncio.to_thread(handle.read, max(1, min(handle.in_waiting, 256)))
                 if data:
                     buf.extend(data)
-                elif buf and len(buf) < 4:
+                    last_rx = time.monotonic()
+                elif buf and time.monotonic() - last_rx > 0.05:
+                    # USB drivers can deliver a single request in several chunks.
+                    # Discard only a stale incomplete frame; no unsolicited reply.
                     buf.clear()
                 while len(buf) >= 4:
+                    if buf[1] == 16 and len(buf) < 7:
+                        break
                     length = rtu_request_length(buf)
                     if length == 0 or length > 256:
                         del buf[0]
                         continue
                     if len(buf) < length:
-                        if not data: buf.clear()
                         break
                     packet = bytes(buf[:length])
-                    if crc16(packet[:-2]) != int.from_bytes(packet[-2:],"little"):
+                    if crc16(packet[:-2]) != int.from_bytes(packet[-2:], "little"):
                         self.errors += 1
+                        self.rtu_crc_errors += 1
+                        # Recover from a malformed byte stream without replying.
                         del buf[0]
                         continue
                     del buf[:length]
+                    self.rtu_rx_frames += 1
+                    received = utc_now()
                     out = await self.serve_rtu_frame(packet)
+                    event = {"timestamp": received, "unit_id": packet[0],
+                             "function": packet[1], "request_hex": packet.hex(" "),
+                             "response_hex": None, "status": "No reply"}
                     if out is not None:
-                        await asyncio.to_thread(handle.write,out)
+                        written = await asyncio.to_thread(handle.write, out)
+                        if written != len(out):
+                            raise OSError("Incomplete serial write")
                         await asyncio.to_thread(handle.flush)
+                        self.rtu_tx_frames += 1
+                        event.update(response_hex=out.hex(" "), status="Exception sent" if out[1] & 0x80 else "Response sent")
+                        if not out[1] & 0x80:
+                            self.rtu_units_replied.add(packet[0])
+                    self.rtu_wire_log.append(event)
         except asyncio.CancelledError:
             raise
         except Exception:
             self.errors += 1
-            # Failure is observable in task status and error count, not a pass.
+            self.rtu_failure = True
             raise
+
+    def set_simulated_value(self, unit_id: int, name: str, value: float | int) -> None:
+        """Set a virtual register's engineering value; no physical writes."""
+        if not 1 <= unit_id <= len(self.devices) or not math.isfinite(value):
+            raise ValueError("Invalid virtual unit or value")
+        reg = next((r for r in self.devices[unit_id-1]["registers"] if r["name"] == name), None)
+        if reg is None:
+            raise ValueError("Unknown virtual register")
+        encode_value(value, reg)  # Validate range before changing the value.
+        self._overrides[unit_id][name] = value
 
     async def serve_rtu_frame(self, packet: bytes) -> bytes | None:
         """Handle a complete RTU ADU (including CRC), independent of serial I/O.
